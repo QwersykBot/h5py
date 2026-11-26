@@ -67,7 +67,22 @@ size_t lzf_filter(unsigned flags, size_t cd_nelmts,
 
 herr_t lzf_set_local(hid_t dcpl, hid_t type, hid_t space);
 
-#if H5PY_H5Z_NEWCLS
+#if defined(H5Z_CLASS_T_VERS_3)
+/* The filter callback has no shared mutable state. HDF5 supplies disjoint
+ * buffers to concurrent calls; its H5E error-reporting calls are explicitly
+ * permitted by H5Z_FEAT_FILTER_NO_H5_CALLS.
+ */
+static const H5Z_class3_t filter_class = {
+    H5Z_CLASS_T_VERS_3,
+    (H5Z_filter_t)(H5PY_FILTER_LZF),
+    1, 1,
+    "lzf",
+    NULL,
+    (H5Z_set_local_func_t)(lzf_set_local),
+    (H5Z_func_t)(lzf_filter),
+    H5Z_FEAT_FILTER_THREADSAFE | H5Z_FEAT_FILTER_NO_H5_CALLS
+};
+#elif H5PY_H5Z_NEWCLS
 static const H5Z_class_t filter_class = {
     H5Z_CLASS_T_VERS,
     (H5Z_filter_t)(H5PY_FILTER_LZF),

@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "cc",
+    "-O2",
+    "-std=c99",
+    "-DH5_USE_110_API",
+    "-Werror=implicit-function-declaration",
+    "-I/workspace/scratch/f436aa078485/h5py-interop/lzf-backward-check/debian-headers/usr/include/hdf5/serial",
+    "-I/workspace/scratch/f436aa078485/h5py-lzf-concurrency/lzf",
+    "-I/workspace/scratch/f436aa078485/h5py-lzf-concurrency/lzf/lzf",
+    "/workspace/scratch/f436aa078485/h5py-interop/lzf-backward-check/roundtrip.c",
+    "/workspace/scratch/f436aa078485/h5py-lzf-concurrency/lzf/lzf_filter.c",
+    "/workspace/scratch/f436aa078485/h5py-lzf-concurrency/lzf/lzf/lzf_c.c",
+    "/workspace/scratch/f436aa078485/h5py-lzf-concurrency/lzf/lzf/lzf_d.c",
+    "/usr/lib/x86_64-linux-gnu/libhdf5_serial.so.310.5.0",
+    "-o",
+    "/workspace/scratch/f436aa078485/h5py-interop/lzf-backward-check/roundtrip"
+  ],
+  "returncode": 0,
+  "stdout": "",
+  "stderr": "",
+  "lzf_filter_sha256": "dd9a9b921db212920b2069141a8f19b6b833323ec8a0a46e5a199866e0c13c9a"
+}

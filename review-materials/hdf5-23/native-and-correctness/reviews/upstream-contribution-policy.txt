@@ -1,0 +1,36 @@
+Upstream contribution-policy review, 2026-11-26
+
+Scope: h5py/h5py at e19c4daf8915cffbd655e8f9ae7647e5cf662796.
+https://github.com/h5py/h5py/blob/e19c4daf8915cffbd655e8f9ae7647e5cf662796/docs/contributing.rst
+https://github.com/h5py/h5py/blob/e19c4daf8915cffbd655e8f9ae7647e5cf662796/licenses/license.txt
+https://github.com/h5py/h5py/blob/e19c4daf8915cffbd655e8f9ae7647e5cf662796/LICENSE
+
+The project welcomes focused pull requests and asks contributors to review its
+license, keep unrelated changes separate, and provide tests for new features.
+Its exact guidance says: "Unit tests are mandatory for new features."
+
+No AI-specific contribution prohibition was found in this checkout's relevant
+contribution documentation, README, .github files, LICENSE or licenses directory,
+or among policy filenames searched. This is a bounded source check, not an
+assertion about every external project policy. Current public guidance should
+be rechecked by the publication reviewer before submitting.
+
+Patch 2 provides permanent tests for the existing thread-pool API. Patch 1 has
+real native/Python correctness coverage in this packet but no new in-repository
+API test: current main does not yet expose a way to enable HDF5's pool. Existing
+filter tests continue to pass. Public H5Zget_filter_info does not expose the new
+feature bits, so a metadata-only assertion would mainly mirror the change.
+The internal reviewer recommends adding LZF to PR2997's threaded read coverage
+once those controls are available. This remains an integration point for
+maintainers, not a claim that the project has waived its test guidance.
+
+Suggested restrained submission path: provide one substantive review comment
+on existing PR2997, with the released-HDF5 findings, the isolated tests/docs/CI
+followup, and the separately applicable LZF patch. Coordinate permanent LZF
+threaded coverage with that API rather than creating duplicate bindings or
+opening competing feature work. The publication steward decides exact scope.
+
+Source-file SHA-256:
+cebbb8586a233b2516705e935545d18b14c35a0b37aa5609f46667b5dc77148a  docs/contributing.rst
+facf43e03193cf4cf8d8bcdd67ce04fc61ef6948dd06672a4e5da579e64a3948  licenses/license.txt
+e574b296655cfb0ca5180ec6eee3c95d122b0906736d3ca7e3ce19e0f297f0c9  LICENSE

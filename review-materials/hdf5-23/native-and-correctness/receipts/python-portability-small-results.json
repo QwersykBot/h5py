@@ -1,0 +1,346 @@
+{
+  "scope": "combined PR 2997 binding and bundled LZF class-3 registration",
+  "script": "/workspace/scratch/f436aa078485/h5py-interop/validate_python_lzf.py",
+  "script_sha256": "9f38038b9bdea3b2740bafe0d4162ddab68be886e6c1ac18be40c33b736dd4b5",
+  "pythonpath": "/workspace/scratch/f436aa078485/h5py-pr2997-validation",
+  "h5py_root": "/workspace/scratch/f436aa078485/h5py-pr2997-validation",
+  "fixture_dir": "/workspace/scratch/f436aa078485/h5py-interop/python-portability-check",
+  "cpu_affinity_count": 9,
+  "outer_timeout_seconds_per_worker": 30,
+  "records": [
+    {
+      "stage": "create",
+      "versions": {
+        "h5py": "3.17.0.dev0",
+        "hdf5": "2.3.0",
+        "numpy": "2.5.5",
+        "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+        "h5py_module": "/workspace/scratch/f436aa078485/h5py-pr2997-validation/h5py/__init__.py",
+        "internal_threads_available": true
+      },
+      "allocated_chunks": {
+        "ragged": 30,
+        "sparse": 6,
+        "unallocated": 0
+      },
+      "file": "/workspace/scratch/f436aa078485/h5py-interop/python-portability-check/python-validation/small-lzf.h5",
+      "command": [
+        "/workspace/scratch/f436aa078485/h5py-interop/pr2997-env/bin/python",
+        "/workspace/scratch/f436aa078485/h5py-interop/validate_python_lzf.py",
+        "--worker",
+        "create",
+        "--pool",
+        "0",
+        "--h5py-root",
+        "/workspace/scratch/f436aa078485/h5py-pr2997-validation",
+        "--fixture-dir",
+        "/workspace/scratch/f436aa078485/h5py-interop/python-portability-check"
+      ],
+      "process_wall_seconds": 0.19762060999983078
+    },
+    {
+      "stage": "small",
+      "pool": 0,
+      "versions": {
+        "h5py": "3.17.0.dev0",
+        "hdf5": "2.3.0",
+        "numpy": "2.5.5",
+        "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+        "h5py_module": "/workspace/scratch/f436aa078485/h5py-pr2997-validation/h5py/__init__.py",
+        "internal_threads_available": true
+      },
+      "case_count": 12,
+      "cases": [
+        {
+          "name": "ragged_full",
+          "shape": [
+            73,
+            91
+          ],
+          "dtype": "uint16",
+          "exact_equal": true,
+          "sha256": "2c87a9c8a4ba6bfc9eeec018aec87276607e0ab557228a40379ba6a4d17ca7ce"
+        },
+        {
+          "name": "ragged_edge",
+          "shape": [
+            8,
+            12
+          ],
+          "dtype": "uint16",
+          "exact_equal": true,
+          "sha256": "0c65ddc45c438f5e4db104a4835c017ee1658f009e38a7389326f094092d2c7e"
+        },
+        {
+          "name": "ragged_stride",
+          "shape": [
+            24,
+            23
+          ],
+          "dtype": "uint16",
+          "exact_equal": true,
+          "sha256": "1a8bfbc03d0e2480ab1cdf59837ff489ecb46ad031dd3dd5abae73fb356ff8c4"
+        },
+        {
+          "name": "ragged_scalar",
+          "shape": [],
+          "dtype": "uint16",
+          "exact_equal": true,
+          "sha256": "16ab0d31ed8e130839d0abd1ad219d759e67939485386f1c95f8467ad389173f"
+        },
+        {
+          "name": "ragged_empty",
+          "shape": [
+            0,
+            91
+          ],
+          "dtype": "uint16",
+          "exact_equal": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "float64_strided_conversion",
+          "shape": [
+            34,
+            29
+          ],
+          "dtype": "float64",
+          "exact_equal": true,
+          "sha256": "76d2be6ac2c057ef6b1395ea77b4d9e8f985b6e55e3a17beeab742c7fd3d8e6c"
+        },
+        {
+          "name": "int32_full_conversion",
+          "shape": [
+            73,
+            91
+          ],
+          "dtype": "int32",
+          "exact_equal": true,
+          "sha256": "c46eb11ae3369061b3922ae8d08c6d0fa1ccfb3dea636291387dceffdd77b242"
+        },
+        {
+          "name": "sparse_full",
+          "shape": [
+            91,
+            113
+          ],
+          "dtype": "uint16",
+          "exact_equal": true,
+          "sha256": "aa86b47f3c894b6b0febaba59fe2f3f81bc69dbf9c26c9c21f4f24e868f5df16"
+        },
+        {
+          "name": "sparse_stride",
+          "shape": [
+            31,
+            28
+          ],
+          "dtype": "uint16",
+          "exact_equal": true,
+          "sha256": "f3e21c16927290f32d1fb2684cdd8729fd37d54638a337c1913f993e3b1bc123"
+        },
+        {
+          "name": "sparse_fill_only",
+          "shape": [
+            27,
+            38
+          ],
+          "dtype": "uint16",
+          "exact_equal": true,
+          "sha256": "8e9e717cfb2ce79550e1ed8027aa9aaa135692c7d51884554d550e77406ff4ba"
+        },
+        {
+          "name": "sparse_allocated_chunk_edges",
+          "shape": [
+            23,
+            27
+          ],
+          "dtype": "uint16",
+          "exact_equal": true,
+          "sha256": "bf62d826dcdc8dde5ce90a32a0af372abc20fabd66cf3b0f40c0a7cbdad8037f"
+        },
+        {
+          "name": "unallocated_full",
+          "shape": [
+            37,
+            41
+          ],
+          "dtype": "int16",
+          "exact_equal": true,
+          "sha256": "0b486341fd8edf0e289a38d6cb5dee3d9007e12ab29026aec783e9c5585e180d"
+        }
+      ],
+      "all_exact_equal": true,
+      "maxrss_kib": 41804,
+      "command": [
+        "/workspace/scratch/f436aa078485/h5py-interop/pr2997-env/bin/python",
+        "/workspace/scratch/f436aa078485/h5py-interop/validate_python_lzf.py",
+        "--worker",
+        "small",
+        "--pool",
+        "0",
+        "--h5py-root",
+        "/workspace/scratch/f436aa078485/h5py-pr2997-validation",
+        "--fixture-dir",
+        "/workspace/scratch/f436aa078485/h5py-interop/python-portability-check"
+      ],
+      "process_wall_seconds": 0.2048937389999992
+    },
+    {
+      "stage": "small",
+      "pool": 4,
+      "versions": {
+        "h5py": "3.17.0.dev0",
+        "hdf5": "2.3.0",
+        "numpy": "2.5.5",
+        "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+        "h5py_module": "/workspace/scratch/f436aa078485/h5py-pr2997-validation/h5py/__init__.py",
+        "internal_threads_available": true
+      },
+      "case_count": 12,
+      "cases": [
+        {
+          "name": "ragged_full",
+          "shape": [
+            73,
+            91
+          ],
+          "dtype": "uint16",
+          "exact_equal": true,
+          "sha256": "2c87a9c8a4ba6bfc9eeec018aec87276607e0ab557228a40379ba6a4d17ca7ce"
+        },
+        {
+          "name": "ragged_edge",
+          "shape": [
+            8,
+            12
+          ],
+          "dtype": "uint16",
+          "exact_equal": true,
+          "sha256": "0c65ddc45c438f5e4db104a4835c017ee1658f009e38a7389326f094092d2c7e"
+        },
+        {
+          "name": "ragged_stride",
+          "shape": [
+            24,
+            23
+          ],
+          "dtype": "uint16",
+          "exact_equal": true,
+          "sha256": "1a8bfbc03d0e2480ab1cdf59837ff489ecb46ad031dd3dd5abae73fb356ff8c4"
+        },
+        {
+          "name": "ragged_scalar",
+          "shape": [],
+          "dtype": "uint16",
+          "exact_equal": true,
+          "sha256": "16ab0d31ed8e130839d0abd1ad219d759e67939485386f1c95f8467ad389173f"
+        },
+        {
+          "name": "ragged_empty",
+          "shape": [
+            0,
+            91
+          ],
+          "dtype": "uint16",
+          "exact_equal": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "float64_strided_conversion",
+          "shape": [
+            34,
+            29
+          ],
+          "dtype": "float64",
+          "exact_equal": true,
+          "sha256": "76d2be6ac2c057ef6b1395ea77b4d9e8f985b6e55e3a17beeab742c7fd3d8e6c"
+        },
+        {
+          "name": "int32_full_conversion",
+          "shape": [
+            73,
+            91
+          ],
+          "dtype": "int32",
+          "exact_equal": true,
+          "sha256": "c46eb11ae3369061b3922ae8d08c6d0fa1ccfb3dea636291387dceffdd77b242"
+        },
+        {
+          "name": "sparse_full",
+          "shape": [
+            91,
+            113
+          ],
+          "dtype": "uint16",
+          "exact_equal": true,
+          "sha256": "aa86b47f3c894b6b0febaba59fe2f3f81bc69dbf9c26c9c21f4f24e868f5df16"
+        },
+        {
+          "name": "sparse_stride",
+          "shape": [
+            31,
+            28
+          ],
+          "dtype": "uint16",
+          "exact_equal": true,
+          "sha256": "f3e21c16927290f32d1fb2684cdd8729fd37d54638a337c1913f993e3b1bc123"
+        },
+        {
+          "name": "sparse_fill_only",
+          "shape": [
+            27,
+            38
+          ],
+          "dtype": "uint16",
+          "exact_equal": true,
+          "sha256": "8e9e717cfb2ce79550e1ed8027aa9aaa135692c7d51884554d550e77406ff4ba"
+        },
+        {
+          "name": "sparse_allocated_chunk_edges",
+          "shape": [
+            23,
+            27
+          ],
+          "dtype": "uint16",
+          "exact_equal": true,
+          "sha256": "bf62d826dcdc8dde5ce90a32a0af372abc20fabd66cf3b0f40c0a7cbdad8037f"
+        },
+        {
+          "name": "unallocated_full",
+          "shape": [
+            37,
+            41
+          ],
+          "dtype": "int16",
+          "exact_equal": true,
+          "sha256": "0b486341fd8edf0e289a38d6cb5dee3d9007e12ab29026aec783e9c5585e180d"
+        }
+      ],
+      "all_exact_equal": true,
+      "maxrss_kib": 41856,
+      "command": [
+        "/workspace/scratch/f436aa078485/h5py-interop/pr2997-env/bin/python",
+        "/workspace/scratch/f436aa078485/h5py-interop/validate_python_lzf.py",
+        "--worker",
+        "small",
+        "--pool",
+        "4",
+        "--h5py-root",
+        "/workspace/scratch/f436aa078485/h5py-pr2997-validation",
+        "--fixture-dir",
+        "/workspace/scratch/f436aa078485/h5py-interop/python-portability-check"
+      ],
+      "process_wall_seconds": 0.1805406899998161
+    }
+  ],
+  "notes": [
+    "Each worker is a fresh process; controller never imports h5py.",
+    "Every small read closes/reopens the file and disables raw chunk caching.",
+    "Large read is ordinary dset[...] with raw chunk cache disabled.",
+    "Large fixture is warmed in the OS page cache before the one-pair comparison.",
+    "complete_read_seconds includes pool setup/teardown and file open/read/close, not imports or verification.",
+    "process_wall_seconds includes interpreter startup, imports, read, verification, and process shutdown.",
+    "read_peak_rss_kib is before mapping the raw verification reference; process_peak_rss_kib includes it.",
+    "One pair only; this confirms the high-level path, not a precision performance estimate."
+  ]
+}

@@ -1,0 +1,129 @@
+INDEPENDENT RESULT REVIEW: ESRF HUG2023 / NATIVE LZF
+26 November 2026
+Reviewer: opportunity_audit, with independent numerical cross-check by
+independent_stats. This review did not rerun the benchmark or modify its
+evidence. It is not an upstream maintainer approval.
+
+VERDICT: APPROVE WITH QUALIFICATIONS for the existing owner's publication gate.
+
+The packet supports a substantial full-array read improvement on this workload,
+build and host. RESULTS.md appropriately describes the observed 4.34x median
+paired speedup as a warm-page-cache read-path result, with allocation/buffering
+and single-host limitations. No additional run is required for that narrow
+claim. It does not isolate LZF decompression scaling, establish general thread
+safety, or constitute evidence of external adoption.
+
+REVIEWED INPUTS AND CHECKS
+
+- Read prepare_fixture.py, review/benchmark_full_read.py,
+  data/fixture_provenance.json, review/build_receipt.json,
+  review/full_read_seed20261126.json, review/DESIGN_REVIEW.md,
+  review/host_receipt.json, RESULTS.md and REPRODUCE.txt.
+- Independently retrieved the pinned official ESRF benchmark source:
+  https://github.com/silx-kit/hdf5plugin/blob/00a289d333d1f3f48f37ea3fc2bda4cc9c193d0c/doc/hdf5plugin_EuropeanHUG2023/benchmark.py
+  It selects /entry/data/data[::10], uses one full frame per chunk, includes
+  native LZF without additional shuffle, and measures one dataset[()] call.
+  Preparation and the measured operation match those parts of the workload.
+  The ordinary warmed file instead of /dev/shm, repeated paired design, and
+  retention of the output for verification are declared adaptations.
+- The provenance correctly distinguishes the original Bitshuffle source from
+  the re-encoded LZF fixture. Its source hash is locally observed, not an
+  independently published ESRF checksum. The fixture contains 100 selected
+  frames of shape (2167, 2070), dtype <u2, and 897,138,000 uncompressed bytes.
+  All 100 recorded chunk filter masks are zero.
+- The benchmark script SHA-256 matches the hash in the completed JSON:
+  b882a5aef0dda6acf2bbb332d717235f0f3a417c6c22f2a0985b43c729a147c4.
+- Recomputed all 26 binary hashes listed in build_receipt.json and checked
+  the patched LZF source and collective patch-packet hashes. All matched.
+  The checkout HEAD is 42acd55a12149d722467b4f640c9fc65c16281d2.
+  ldd on h5py/defs resolves the recorded HDF5 installation. Its settings
+  report HDF5 2.3.0, Threads ON, Threadsafety OFF and Concurrency OFF.
+- There are 20 timed reads in 10 complete pairs, with five pairs in each
+  order. All timed records report exact equality. The matching read_once
+  function also verifies each warmup before returning, so a completed run
+  supports 20 timed plus 20 warmup arrays passing exact comparison. Warmup
+  equality flags themselves are not separately retained. The checks cover
+  every element of the 100-frame selection, not every source-file frame.
+- Independently recomputed summaries and order strata from the saved JSON.
+  No benchmark rerun was performed.
+
+NUMERICAL RESULTS
+
+Median read wall time, pool 0:                  1.6092522395 s
+Median read wall time, pool 4:                  0.3802190570 s
+Median of ten paired wall-time ratios:          4.3416344221x
+Ratio of the two separate median wall times:    4.2324344608x
+Observed paired ratio range:                   2.7635441266-4.9930503333x
+Median paired lifecycle speedup:               4.336330x
+Median paired speedup when pool 0 runs first:   4.3805359733x (5 pairs)
+Median paired speedup when pool 4 runs first:   4.3027328710x (5 pairs)
+
+All ten pairs favor four workers. Similar order-stratified medians argue
+against the improvement being explained simply by running four workers
+second. They do not eliminate all carryover or shared-host temporal effects.
+The range is descriptive, not a confidence interval. Ten pairs in one process
+are not independent replications across machines.
+
+MATERIAL QUALIFICATIONS TO RETAIN
+
+1. Memory behavior contributes to the interpretation. Median minor faults
+   are 284,431 with pool 0 versus 1,342 with pool 4, about a 212-fold difference.
+   The records do not identify its precise allocator/buffer/page-touch cause.
+   This is compatible with a real total improvement of dataset[()], whose
+   allocation and memory handling are included in timing. It prevents
+   attributing the entire gain to pure decompression scaling. Ratios above
+   four are read-path improvements, not evidence of superlinear LZF scaling.
+   Same-process warmups also exercise allocator state, not just the file cache.
+
+2. Median process CPU/wall rises from 0.997366 to 3.755330, supporting actual
+   concurrent CPU execution. Median aggregate read CPU time falls from
+   1.593338 to 1.424751 s. Concurrency and changed measured CPU cost both
+   contribute; the counters do not isolate each contribution.
+
+3. No major faults were recorded during the timed read lifecycles. DO NOT
+   infer zero physical disk I/O from that fact: SEC2 uses ordinary buffered
+   reads, so process major-fault counts do not account for all storage I/O.
+   Full same-mode warmups establish the intended warm-page-cache regime;
+   major faults are a diagnostic, not proof that storage made no contribution.
+
+4. The experiment compares pool settings within one patched binary. It is
+   not a patched-versus-unpatched comparison. Both timers exclude pool
+   resizing, verification and returned-array release. It does not measure
+   cold reads, startup, frame-at-a-time access, a full application pipeline,
+   arbitrary codecs/chunk sizes, or peak-memory differences. Exact results
+   in these 40 reads do not prove general thread safety or error-path safety.
+
+5. The added host receipt closes the CPU-model/filesystem-description gap:
+   /proc/cpuinfo identifies AMD EPYC 9V74, affinity is CPUs 0-8, and /workspace
+   is ext4 on /dev/vdb with rw,nosuid,nodev,relatime. Preserve its explicit
+   captured_after_measurement=true label. lscpu did NOT succeed: the receipt
+   records a missing /sys/devices/system/cpu/possible error, not validated
+   topology JSON. The exposed CPUs and model string do not establish exclusive
+   physical-core availability. Cgroup quota/throttling remained unavailable.
+   Post-run memory/CPU snapshots are not measurements of load or peak memory
+   during the trials. These boundaries are compatible with the narrow claim.
+
+REPRODUCTION INSTRUCTION REVIEW
+
+REPRODUCE.txt was inspected for obvious command and path syntax. The commands
+use normal --depth 1, --pairs 10 and --seed 20261126 options. The working
+directory transitions, HDF5_DIR export, patch paths, source checkout, and
+PYTHONPATH selecting the in-place build are internally coherent. The source
+preparation imports hdf5plugin for Bitshuffle; the benchmark does not. No
+obvious syntax defect was found. This was static inspection, not a fresh
+installation/replay, and should not be described as a second successful run.
+Archive checksum comparison in step 4 is a manual check after sha256sum.
+
+PUBLICATION-SAFE QUANTITATIVE WORDING
+
+Across ten balanced pairs on the ESRF HUG2023 Kevlar selection, enabling four
+internal workers reduced median full-array read time from 1.609 s to 0.380 s.
+The median paired speedup was 4.34x, and all 20 timed plus 20 warmup reads
+passed exact comparison. These are warm-page-cache measurements on one patched
+HDF5 2.3.0/h5py build. The substantial difference in minor faults indicates
+that the observed read-path improvement includes memory behavior as well as
+concurrent execution; it is not an isolated decompressor-scaling measurement.
+
+Retain the raw paired records, build and host receipts, declared adaptations,
+and the original-versus-re-encoded-data distinction with that wording.
+Source review and upstream publication remain with the existing owner.

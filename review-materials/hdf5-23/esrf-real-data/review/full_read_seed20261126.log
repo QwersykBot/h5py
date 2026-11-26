@@ -1,0 +1,55 @@
+{"read_wall_seconds": 1.6020126049997998, "read_cpu_seconds": 1.5968545279999997, "read_cpu_per_wall": 0.9967802519257951, "lifecycle_wall_seconds": 1.6033432580002227, "lifecycle_cpu_seconds": 1.598179795, "minor_faults": 283918, "major_faults": 0, "voluntary_context_switches": 0, "involuntary_context_switches": 32, "exact_equal": true, "pair": 0, "position": 0, "workers": 0, "warmup_read_wall_seconds": 1.586061594000057}
+{"read_wall_seconds": 0.36571155100000396, "read_cpu_seconds": 1.3682644219999993, "read_cpu_per_wall": 3.741376005922177, "lifecycle_wall_seconds": 0.36646894099976635, "lifecycle_cpu_seconds": 1.3690186220000005, "minor_faults": 1348, "major_faults": 0, "voluntary_context_switches": 79, "involuntary_context_switches": 7, "exact_equal": true, "pair": 0, "position": 1, "workers": 4, "warmup_read_wall_seconds": 0.3642995069999415}
+{"read_wall_seconds": 0.5539794260002964, "read_cpu_seconds": 1.7343506819999988, "read_cpu_per_wall": 3.130713164786504, "lifecycle_wall_seconds": 0.5554899080002542, "lifecycle_cpu_seconds": 1.735858090999999, "minor_faults": 1345, "major_faults": 0, "voluntary_context_switches": 68, "involuntary_context_switches": 37, "exact_equal": true, "pair": 1, "position": 0, "workers": 4, "warmup_read_wall_seconds": 0.40251508399978775}
+{"read_wall_seconds": 1.5309465889999956, "read_cpu_seconds": 1.5307565090000015, "read_cpu_per_wall": 0.9998758415209519, "lifecycle_wall_seconds": 1.5315501280001627, "lifecycle_cpu_seconds": 1.5313566900000009, "minor_faults": 284398, "major_faults": 0, "voluntary_context_switches": 0, "involuntary_context_switches": 14, "exact_equal": true, "pair": 1, "position": 1, "workers": 0, "warmup_read_wall_seconds": 1.5858532879997256}
+{"read_wall_seconds": 1.5931288370002221, "read_cpu_seconds": 1.5897347219999993, "read_cpu_per_wall": 0.9978695288658426, "lifecycle_wall_seconds": 1.5945550330002334, "lifecycle_cpu_seconds": 1.5911560030000018, "minor_faults": 284404, "major_faults": 0, "voluntary_context_switches": 0, "involuntary_context_switches": 36, "exact_equal": true, "pair": 2, "position": 0, "workers": 0, "warmup_read_wall_seconds": 1.7384305309997217}
+{"read_wall_seconds": 0.3218140009998933, "read_cpu_seconds": 1.2149576790000012, "read_cpu_per_wall": 3.775341269258213, "lifecycle_wall_seconds": 0.32245951100003367, "lifecycle_cpu_seconds": 1.2155999219999991, "minor_faults": 1342, "major_faults": 0, "voluntary_context_switches": 81, "involuntary_context_switches": 39, "exact_equal": true, "pair": 2, "position": 1, "workers": 4, "warmup_read_wall_seconds": 0.37386934799997107}
+{"read_wall_seconds": 1.5735975749998943, "read_cpu_seconds": 1.5700682099999987, "read_cpu_per_wall": 0.997757136223411, "lifecycle_wall_seconds": 1.5744383709998147, "lifecycle_cpu_seconds": 1.5709031499999995, "minor_faults": 284502, "major_faults": 0, "voluntary_context_switches": 0, "involuntary_context_switches": 29, "exact_equal": true, "pair": 3, "position": 0, "workers": 0, "warmup_read_wall_seconds": 1.557769444999849}
+{"read_wall_seconds": 0.5448212530000092, "read_cpu_seconds": 1.6272703360000023, "read_cpu_per_wall": 2.9867967283573917, "lifecycle_wall_seconds": 0.5476583119998395, "lifecycle_cpu_seconds": 1.6297826070000028, "minor_faults": 1342, "major_faults": 0, "voluntary_context_switches": 117, "involuntary_context_switches": 38, "exact_equal": true, "pair": 3, "position": 1, "workers": 4, "warmup_read_wall_seconds": 0.3487053910002942}
+{"read_wall_seconds": 0.32531665299984525, "read_cpu_seconds": 1.2239961599999987, "read_cpu_per_wall": 3.762476186549789, "lifecycle_wall_seconds": 0.3261140620002152, "lifecycle_cpu_seconds": 1.2247905599999989, "minor_faults": 1342, "major_faults": 0, "voluntary_context_switches": 79, "involuntary_context_switches": 6, "exact_equal": true, "pair": 4, "position": 0, "workers": 4, "warmup_read_wall_seconds": 0.3291452839998783}
+{"read_wall_seconds": 1.6236948470000243, "read_cpu_seconds": 1.6154219920000017, "read_cpu_per_wall": 0.9949049200868576, "lifecycle_wall_seconds": 1.6258781020001152, "lifecycle_cpu_seconds": 1.6176023000000015, "minor_faults": 284431, "major_faults": 0, "voluntary_context_switches": 0, "involuntary_context_switches": 38, "exact_equal": true, "pair": 4, "position": 1, "workers": 0, "warmup_read_wall_seconds": 1.5355786869999974}
+{"read_wall_seconds": 0.33043671199993696, "read_cpu_seconds": 1.238537432000001, "read_cpu_per_wall": 3.748183500870319, "lifecycle_wall_seconds": 0.33105629500005307, "lifecycle_cpu_seconds": 1.2391539869999946, "minor_faults": 1342, "major_faults": 0, "voluntary_context_switches": 80, "involuntary_context_switches": 8, "exact_equal": true, "pair": 5, "position": 0, "workers": 4, "warmup_read_wall_seconds": 0.34274523900012355}
+{"read_wall_seconds": 1.6498871349999717, "read_cpu_seconds": 1.6448956330000044, "read_cpu_per_wall": 0.9969746403289778, "lifecycle_wall_seconds": 1.6574417830001948, "lifecycle_cpu_seconds": 1.6522608900000009, "minor_faults": 284431, "major_faults": 0, "voluntary_context_switches": 0, "involuntary_context_switches": 20, "exact_equal": true, "pair": 5, "position": 1, "workers": 0, "warmup_read_wall_seconds": 1.5795404880000206}
+{"read_wall_seconds": 1.6164918740000758, "read_cpu_seconds": 1.6163522279999967, "read_cpu_per_wall": 0.9999136116906462, "lifecycle_wall_seconds": 1.6171151319999808, "lifecycle_cpu_seconds": 1.6169707370000026, "minor_faults": 284431, "major_faults": 0, "voluntary_context_switches": 0, "involuntary_context_switches": 6, "exact_equal": true, "pair": 6, "position": 0, "workers": 0, "warmup_read_wall_seconds": 1.579216476000056}
+{"read_wall_seconds": 0.38601336199963043, "read_cpu_seconds": 1.475775517999999, "read_cpu_per_wall": 3.823120293958663, "lifecycle_wall_seconds": 0.3871679280000535, "lifecycle_cpu_seconds": 1.476926296000002, "minor_faults": 1342, "major_faults": 0, "voluntary_context_switches": 69, "involuntary_context_switches": 10, "exact_equal": true, "pair": 6, "position": 1, "workers": 4, "warmup_read_wall_seconds": 0.40796222999961174}
+{"read_wall_seconds": 1.7472997079999004, "read_cpu_seconds": 1.734615495, "read_cpu_per_wall": 0.9927406769761211, "lifecycle_wall_seconds": 1.7520277319999877, "lifecycle_cpu_seconds": 1.7393257899999952, "minor_faults": 284499, "major_faults": 0, "voluntary_context_switches": 0, "involuntary_context_switches": 67, "exact_equal": true, "pair": 7, "position": 0, "workers": 0, "warmup_read_wall_seconds": 1.7932599499999924}
+{"read_wall_seconds": 0.3787790199999108, "read_cpu_seconds": 1.454125385999994, "read_cpu_per_wall": 3.838980802052702, "lifecycle_wall_seconds": 0.3794504610000331, "lifecycle_cpu_seconds": 1.4547934479999967, "minor_faults": 1342, "major_faults": 0, "voluntary_context_switches": 75, "involuntary_context_switches": 12, "exact_equal": true, "pair": 7, "position": 1, "workers": 4, "warmup_read_wall_seconds": 0.3761994030001006}
+{"read_wall_seconds": 0.3816590940000424, "read_cpu_seconds": 1.4458009889999985, "read_cpu_per_wall": 3.7882000238669487, "lifecycle_wall_seconds": 0.38231892700014214, "lifecycle_cpu_seconds": 1.446457212999995, "minor_faults": 1342, "major_faults": 0, "voluntary_context_switches": 81, "involuntary_context_switches": 8, "exact_equal": true, "pair": 8, "position": 0, "workers": 4, "warmup_read_wall_seconds": 0.3945263000000523}
+{"read_wall_seconds": 1.5694403279999278, "read_cpu_seconds": 1.5680010949999996, "read_cpu_per_wall": 0.9990829641788532, "lifecycle_wall_seconds": 1.5701001819998055, "lifecycle_cpu_seconds": 1.5686567179999997, "minor_faults": 284499, "major_faults": 0, "voluntary_context_switches": 0, "involuntary_context_switches": 16, "exact_equal": true, "pair": 8, "position": 1, "workers": 0, "warmup_read_wall_seconds": 1.7413779129997238}
+{"read_wall_seconds": 0.4069586549999258, "read_cpu_seconds": 1.403701297000005, "read_cpu_per_wall": 3.4492479266727005, "lifecycle_wall_seconds": 0.4077066720001312, "lifecycle_cpu_seconds": 1.4044450020000028, "minor_faults": 1342, "major_faults": 0, "voluntary_context_switches": 88, "involuntary_context_switches": 32, "exact_equal": true, "pair": 9, "position": 0, "workers": 4, "warmup_read_wall_seconds": 0.3871263830001226}
+{"read_wall_seconds": 1.7510343819999434, "read_cpu_seconds": 1.5898223779999938, "read_cpu_per_wall": 0.9079332732371472, "lifecycle_wall_seconds": 1.7521381130000009, "lifecycle_cpu_seconds": 1.5909228229999997, "minor_faults": 284495, "major_faults": 0, "voluntary_context_switches": 0, "involuntary_context_switches": 46, "exact_equal": true, "pair": 9, "position": 1, "workers": 0, "warmup_read_wall_seconds": 2.0947593820001202}
+{
+  "by_workers": {
+    "0": {
+      "median_read_wall_seconds": 1.6092522394999378,
+      "median_read_cpu_seconds": 1.5933384529999968,
+      "median_read_cpu_per_wall": 0.9973658882761944,
+      "median_lifecycle_wall_seconds": 1.6102291950001018,
+      "raw_mib_per_second_at_median_wall": 531.6615058046675
+    },
+    "4": {
+      "median_read_wall_seconds": 0.3802190569999766,
+      "median_read_cpu_seconds": 1.4247511430000017,
+      "median_read_cpu_per_wall": 3.755329843710054,
+      "median_lifecycle_wall_seconds": 0.3808846940000876,
+      "raw_mib_per_second_at_median_wall": 2250.2224786489937
+    }
+  },
+  "paired_read_speedups_0_over_4": [
+    4.3805359732807085,
+    2.7635441266354475,
+    4.950464653651754,
+    2.8882822876953145,
+    4.9911212107570675,
+    4.9930503333427625,
+    4.187657819994385,
+    4.612979113785953,
+    4.112152317795298,
+    4.3027328709848005
+  ],
+  "median_paired_read_speedup": 4.3416344221327545,
+  "paired_speedup_min_max": [
+    2.7635441266354475,
+    4.9930503333427625
+  ]
+}

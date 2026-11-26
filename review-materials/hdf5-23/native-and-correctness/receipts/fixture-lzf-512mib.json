@@ -1,0 +1,25 @@
+{
+  "description": "Synthetic detector-shaped smooth background plus deterministic 5-bit noise and per-frame offset",
+  "shape": [
+    256,
+    1024,
+    1024
+  ],
+  "dtype": "<u2",
+  "chunks": [
+    1,
+    1024,
+    1024
+  ],
+  "logical_bytes": 536870912,
+  "filter_pipeline": [
+    "shuffle",
+    "lzf"
+  ],
+  "compressed_dataset_bytes": 286629248,
+  "hdf5_file_bytes": 286649464,
+  "reference_sha256": "12f33b9932936ceb25b74ece2301b5e2010ad6897b3d8ed3ef83828d14d50a39",
+  "creator_h5py": "3.16.0",
+  "creator_hdf5": "2.0.0",
+  "generation_seconds": 4.407028207000167
+}

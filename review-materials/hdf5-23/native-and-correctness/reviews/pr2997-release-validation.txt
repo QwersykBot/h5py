@@ -1,0 +1,71 @@
+PR #2997 follow-up: HDF5 2.3 release validation
+
+Baseline: h5py PR #2997, commit
+42acd55a12149d722467b4f640c9fc65c16281d2.
+This seven-file follow-up validates and documents the existing bindings.
+Its diff SHA-256 is
+1eae0297071bd0efabef81ed3de3a91d8dcfbbf204ff41ef1ccec715827cabf4.
+
+Patch-to-source mapping
+
+1. h5py/tests/test_h5.py: use built-in gzip, skip when its encoder is absent,
+   and reopen with rdcc_nbytes=0. Keep exact full/strided array comparisons.
+   Original LZF tests did not enter the native worker path:
+   H5Z__upgrade_class_vers upgrades the legacy registration with
+   feature_flags=0 [1], while
+   H5D__chunk_may_use_threading requires every pipeline filter to advertise
+   H5Z_FEAT_FILTER_NO_H5_CALLS, via H5Z_no_filters_reenter_h5 [1,2]. Gzip
+   advertises that flag and H5Z_FEAT_FILTER_THREADSAFE [3]. Filtered chunks
+   take the whole-chunk path even with a disabled cache, and filters disable
+   selection I/O [2]. Thus
+   multiple uncached gzip chunks are eligible; disabling the cache also
+   prevents the first full read from masking the later strided read.
+
+   The fork regression now runs its whole scenario in a separate pytest
+   subprocess/process group, with a 30-second deadline and group cleanup.
+   Previously, the parent's restored-pool read occurred before its child-only
+   timeout, so a parent-side hang could block the test runner indefinitely.
+
+2. docs/threads.rst, news/mt-chunk-io.rst, h5py/__init__.py,
+   h5py/h5.templ.pyx and h5py/h5p.templ.pyx: replace stale no-speedup wording
+   and align API documentation. H5TSset_internal_threads creates a pool only
+   for counts greater than one; zero and one disable it [4]. Filter callbacks
+   can execute concurrently when THREADSAFE is advertised; otherwise HDF5
+   locks that filter [1]. Disk reads and output scattering remain serialized.
+   Document H5FD_FEAT_READWRITE_NO_H5_CALLS and the MPI exclusion [2], and remove
+   the obsolete blanket exclusion of HDF5_ENABLE_THREADSAFE builds. The
+   removal follows release-source inspection, not a threadsafe-build test.
+
+3. azure-pipelines.yml: add an HDF5 2.3.0 job alongside the preserved 2.2.0
+   job, so feature-gated tests can execute in CI. This is a proposed CI change;
+   no public CI execution is claimed.
+
+Local compiled validation
+
+The combined checkout (this follow-up plus the separately reviewed LZF
+class3-registration patch) was compiled with GCC against the official Linux
+HDF5 2.3.0 binary [5], whose published checksum was verified. Configuration:
+Threads ON, ThreadSafety OFF, Parallel OFF. An incremental rebuild after the
+final documentation changes succeeded. With PYTHONPATH pointing to that
+checkout, pr2997-env/bin/python -m pytest ran test_h5.py, test_h5p.py and
+test_filters.py under an external 45-second timeout: 31 passed, 2 skipped in
+0.60s (pr2997-focused-tests.log). This is local validation, not a public CI
+result or proof of performance. Syntax, YAML-matrix and diff checks also pass.
+
+Timeout fault injection
+
+Extract test_fork_with_pool from its AST, remove decorators, and shorten only
+the wrapper's deadline from 30 to 5 seconds in memory. Point __file__ at a
+temporary pytest fixture with the same node name; it forks, records both PIDs
+and process-group IDs, then blocks both processes indefinitely. Invoke the
+actual wrapper with unittest.TestCase. Observed: intended timeout after 5.01s,
+both blocked processes terminated, and the caller's process group untouched.
+No injection or fixture changes are included in the patch.
+
+Exact release sources (HDF5 commit be94c02d56f9a5a5d7cdb5365437d48d44431bd3)
+
+[1] https://github.com/HDFGroup/hdf5/blob/be94c02d56f9a5a5d7cdb5365437d48d44431bd3/src/H5Z.c
+[2] https://github.com/HDFGroup/hdf5/blob/be94c02d56f9a5a5d7cdb5365437d48d44431bd3/src/H5Dchunk.c
+[3] https://github.com/HDFGroup/hdf5/blob/be94c02d56f9a5a5d7cdb5365437d48d44431bd3/src/H5Zdeflate.c
+[4] https://github.com/HDFGroup/hdf5/blob/be94c02d56f9a5a5d7cdb5365437d48d44431bd3/src/H5TS.c
+[5] https://github.com/HDFGroup/hdf5/releases/download/2.3.0/hdf5-2.3.0-linux-x86_64_gcc.tar.gz

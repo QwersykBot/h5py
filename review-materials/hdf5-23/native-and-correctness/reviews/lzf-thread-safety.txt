@@ -1,0 +1,77 @@
+HDF5 2.3 / h5py LZF thread-safety review — 2026-11-26
+
+DECISION
+Approve the proposed explicit H5Z_class3_t registration branch guarded by
+defined(H5Z_CLASS_T_VERS_3), with THREADSAFE | NO_H5_CALLS. No additional
+bundled-only gate is justified for ordinary upstream-compatible system liblzf.
+This source review does not predict speedup for every dataset/workload.
+
+SOURCE IDENTITIES
+HDF5 2.3.0: be94c02d56f9a5a5d7cdb5365437d48d44431bd3.
+h5py baseline: e19c4daf8915cffbd655e8f9ae7647e5cf662796.
+Reviewed patched lzf_filter.c SHA256:
+dd9a9b921db212920b2069141a8f19b6b833323ec8a0a46e5a199866e0c13c9a
+Upstream system liblzf: official CVS lzf_c.c r1.51, lzf_d.c r1.16,
+lzfP.h r1.32 (retrieved copies in ../hdf5-api-review/upstream-liblzf).
+
+RATIONALE
+1. The wrapper has a const class descriptor, local working variables, per-call
+   allocations/output buffer pointers, and read-only metadata. It calls no
+   Python API. The compressor's LZF_STATE htab is automatic per-call storage;
+   decompressor pointers/counters are local. No mutable static/global state
+   was found in bundled or official upstream system liblzf.
+2. errno is thread-local in supported threaded C runtimes. The wrapper reads
+   it immediately after a failed lzf_decompress call. HLOG, speed, alignment,
+   offset and hash initialization options affect local work. LZF_STATE_ARG=1
+   changes the ABI; AVOID_ERRNO=1 breaks the wrapper's existing error contract.
+   Those already-incompatible custom configurations are not newly supported.
+3. H5Zdevelop.h scopes both flags to the actual filter callback, not metadata
+   can_apply/set_local callbacks. NO_H5_CALLS explicitly permits H5OPEN,
+   allocation functions and all H5E functions, so LZF's H5Epush1 is permitted.
+   Exact 2.3 H5Epush1 uses FUNC_ENTER_API_NOCLEAR_INTLOCK; H5private.h switches
+   to the internal mutex in concurrent sections, including THREADSAFE builds.
+4. Legacy registration is upgraded with flags=0, which disables the whole
+   threaded chunk-read path. NO_H5_CALLS alone permits the path but serializes
+   that filter; both flags permit concurrent callbacks. Built-in deflate and
+   shuffle already use both flags. The class3 macro is available independently
+   of thread support and remains visible with H5_USE_110_API.
+
+BACKWARD COMPATIBILITY RESULT
+Compiled the actual patch with H5_USE_110_API against HDF5 1.14.5 headers and
+installed /usr/lib/x86_64-linux-gnu/libhdf5_serial.so.310.5.0. The harness rejects
+headers defining class3, so this exercises the genuine unchanged legacy branch.
+Result: {"header_version":"1.14.5","runtime_version":"1.14.5","descriptor_version":1,"uncompressed_bytes":16384,"stored_bytes":1424,"exact_equal":true}
+The test closes/reopens the file before reading and compares every byte.
+No system package was installed and no extra HDF5 build was performed.
+Matching headers were extracted from a 3,164,560-byte Debian development archive:
+https://deb.debian.org/debian/pool/main/h/hdf5/libhdf5-dev_1.14.5+repack-3_amd64.deb
+Archive SHA256: 87dad961959b1de5218824d4639f7326f0b71249d3d38eba22db0783e01814f9
+Reproduce with argv recorded in lzf-backward-check/compile.json; harness and
+result are lzf-backward-check/roundtrip.c and lzf-backward-check/result.json.
+
+ELIGIBILITY / PR2997 REVIEW
+Exact H5Dchunk.c requires a pool, DXPL permission, >1 selected chunks, eligible
+VFD (READWRITE_NO_H5_CALLS, not MPI), and every filter NO_H5_CALLS. It unlocks
+around H5Z_pipeline; disk reads/output scatter stay serial. Filtered datasets
+force selection I/O off, and filtered chunks remain eligible with cache=0.
+Thus gzip + reopened rdcc_nbytes=0 is a meaningful full/strided correctness
+case. Equality alone does not prove concurrency; CPU/wall plus DXPL-disabled
+control supplies that evidence in the benchmark.
+Read-only review of the PR2997 validation patch found no blocking issue in its
+outer subprocess/process-group timeout, environment recursion guard, or added
+2.3 Azure CI entry preserving 2.2. The old THREADSAFE-build exclusion is stale;
+exact 2.3 source has no such restriction. API docs also need nonzero changed to
+>=2 because 0 and 1 both disable the pool. These findings were sent to authors.
+
+PRIMARY LINKS
+https://github.com/HDFGroup/hdf5/blob/be94c02d56f9a5a5d7cdb5365437d48d44431bd3/src/H5Zdevelop.h
+https://github.com/HDFGroup/hdf5/blob/be94c02d56f9a5a5d7cdb5365437d48d44431bd3/src/H5Z.c
+https://github.com/HDFGroup/hdf5/blob/be94c02d56f9a5a5d7cdb5365437d48d44431bd3/src/H5Dchunk.c
+https://github.com/HDFGroup/hdf5/blob/be94c02d56f9a5a5d7cdb5365437d48d44431bd3/src/H5private.h
+https://github.com/HDFGroup/hdf5/blob/be94c02d56f9a5a5d7cdb5365437d48d44431bd3/src/H5Edeprec.c
+https://github.com/h5py/h5py/blob/e19c4daf8915cffbd655e8f9ae7647e5cf662796/lzf/lzf_filter.c
+https://github.com/h5py/h5py/blob/e19c4daf8915cffbd655e8f9ae7647e5cf662796/lzf/lzf/lzf_c.c
+https://github.com/h5py/h5py/blob/e19c4daf8915cffbd655e8f9ae7647e5cf662796/lzf/lzf/lzf_d.c
+https://cvs.schmorp.de/liblzf/lzf_c.c?revision=1.51&view=markup
+https://cvs.schmorp.de/liblzf/lzf_d.c?revision=1.16&view=markup
+https://cvs.schmorp.de/liblzf/lzfP.h?revision=1.32&view=markup

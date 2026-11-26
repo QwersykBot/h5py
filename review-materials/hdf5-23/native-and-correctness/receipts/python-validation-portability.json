@@ -1,0 +1,19 @@
+{
+  "portable_script_sha256": "9f38038b9bdea3b2740bafe0d4162ddab68be886e6c1ac18be40c33b736dd4b5",
+  "original_measured_script_sha256": "f34ac9468fc271ea56216575739c5ad58a7af7e933236eda48975b88fc0eba63",
+  "original_measurement_receipt_sha256": "c360c0e89c35e59671f10913e113a8903d260a268b42bf4fa4cdffbe1d9ff57c",
+  "portability_small_receipt_sha256": "b4c9447a1780b6763a3454bb45426641eb2ae85fded7c142eccd03699c691dd8",
+  "checks": [
+    "CLI --help passed",
+    "Syntax AST parsing passed",
+    "24 small correctness cases passed without inherited PYTHONPATH using explicit --h5py-root and a fresh --fixture-dir",
+    "Original measured script and original measurement receipt SHA-256 unchanged",
+    "No large-read performance rerun"
+  ],
+  "new_options": [
+    "--h5py-root",
+    "--fixture-dir",
+    "--small-only"
+  ],
+  "default_receipt": "FIXTURE_DIR/python-validation-rerun-results.json"
+}

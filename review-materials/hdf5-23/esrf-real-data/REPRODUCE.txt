@@ -1,0 +1,91 @@
+REAL ESRF DIFFRACTION / NATIVE LZF VALIDATION
+26 November 2026
+
+This packet contains scripts, patches, provenance and raw receipts, not the
+measurement data, compiled libraries or a new h5py feature implementation.
+The original data and binaries are downloaded from their publishers below.
+All work is local. No model APIs, accounts, credentials or paid services are
+required. Use Linux x86-64, GCC, Git, curl, tar and Python 3.12. The measured
+host exposed nine CPUs and approximately 10 GiB RAM. A few GiB of free disk
+space are needed for the original 1.15-GB file, reference and build tree.
+
+1. Verify this archive's files from its extracted root:
+
+   sha256sum --check MANIFEST.sha256
+
+2. Create a new replay directory. Keep the extracted packet's path available
+   as VALIDATION_PACKET. Do not reuse an existing build or change shared code.
+
+   export VALIDATION_PACKET="$(pwd)"
+   mkdir replay-work
+   cd replay-work
+   export VALIDATION_WORK="$(pwd)"
+   python3 -m venv env
+   export VALIDATION_PY="$VALIDATION_WORK/env/bin/python"
+   "$VALIDATION_PY" -m pip install numpy==2.3.5 h5py==3.16.0 hdf5plugin==7.1.0 Cython==3.3.2 setuptools==84.2.1 pkgconfig==1.6.0 packaging==26.4
+
+3. Obtain the original measurements and prepare the EXACT upstream data
+   selection and LZF configuration. The preparation script verifies the
+   observed original-file hash before reading any observations. hdf5plugin
+   is imported here only to decode the source's Bitshuffle filter.
+
+   mkdir data
+   curl -fL 'https://www.silx.org/pub/pyFAI/pyFAI_UM_2020/data_ID13/kevlar.h5' -o data/kevlar.original.h5
+   "$VALIDATION_PY" "$VALIDATION_PACKET/prepare_fixture.py" --data-dir data
+
+   Expected original SHA-256:
+   1bfdaf688ea82cc42be8886d9d3820827e483efa88f1a050cb40195440ae293a
+
+   Expected raw selected-array SHA-256 (C order, dtype <u2):
+   55be6af9d83beeba8744fa9dea12a294b302866507a7b63405afd1255982e4c7
+
+   Selection is /entry/data/data[::10]: 100 frames, shape 2167 x 2070,
+   897,138,000 uncompressed bytes. Generated HDF5 file metadata may vary across
+   environments; compare the data hash rather than treating file-byte hashes
+   as a universal expected result. Each new run's own file hashes are recorded
+   and checked by the benchmark. All generated observations remain local.
+
+4. Obtain the SAME official HDF5 2.3.0 binary used for the measurements.
+   Verify the archive against the included publisher checksum list before
+   unpacking it.
+
+   curl -fL 'https://github.com/HDFGroup/hdf5/releases/download/2.3.0/hdf5-2.3.0-linux-x86_64_gcc.tar.gz' -o hdf5-2.3.0-linux-x86_64_gcc.tar.gz
+   sha256sum hdf5-2.3.0-linux-x86_64_gcc.tar.gz
+
+   Required archive SHA-256:
+   f5ba1913f9a1bf21bb8e34578c6333e1fff94f8ad8ac669aa0a420dda2f6ca40
+
+   tar -xf hdf5-2.3.0-linux-x86_64_gcc.tar.gz
+   tar -xf hdf5/HDF5-2.3.0-Linux.tar.gz
+   export HDF5_DIR="$VALIDATION_WORK/HDF5-2.3.0-Linux/HDF_Group/HDF5/2.3.0"
+
+5. Build the existing PR2997 source, with the two frozen collective patches.
+   This is a detached local checkout; do not submit another feature PR.
+
+   git clone --filter=blob:none --no-checkout https://github.com/h5py/h5py.git h5py-source
+   git -C h5py-source fetch --depth 1 origin 42acd55a12149d722467b4f640c9fc65c16281d2
+   git -C h5py-source checkout --detach 42acd55a12149d722467b4f640c9fc65c16281d2
+   git -C h5py-source apply --whitespace=error "$VALIDATION_PACKET/patches/0002-pr2997-hdf5-2.3-validation.patch"
+   git -C h5py-source apply --whitespace=error "$VALIDATION_PACKET/patches/0001-lzf-class3.patch"
+   cd h5py-source
+   CC=gcc "$VALIDATION_PY" setup.py build_ext --inplace -j4
+   cd ..
+
+   Confirm the runtime is the intended build:
+   PYTHONPATH="$VALIDATION_WORK/h5py-source" "$VALIDATION_PY" -c 'import h5py; print(h5py.version.info); print(h5py.__file__)'
+
+6. Run one bounded paired comparison. The script imports native h5py only;
+   it does not import hdf5plugin. It verifies source-derived data and fixture
+   hashes, all filter settings, HDF5 version, thread API and default SEC2
+   driver. It records partial receipts after each trial and refuses to
+   overwrite an earlier output.
+
+   PYTHONPATH="$VALIDATION_WORK/h5py-source" "$VALIDATION_PY" "$VALIDATION_PACKET/review/benchmark_full_read.py" --data-dir data --output full_read_replay.json --build-label 'fresh replay of archived pins and patches' --pairs 10 --seed 20261126
+
+   Each condition is warmed, then measured, with a fresh file handle. Ten
+   adjacent pairs are balanced and shuffled. Exact equality is mandatory;
+   timing depends on the host and should not be compared as a pass/fail
+   threshold. The archived receipt is review/full_read_seed20261126.json.
+
+Review RESULTS.md and review/DESIGN_REVIEW.md before interpreting the numbers.
+This packet does not assert maintainer acceptance, deployment or adoption.

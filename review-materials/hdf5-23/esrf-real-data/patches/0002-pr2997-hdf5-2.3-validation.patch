@@ -1,0 +1,268 @@
+diff --git a/azure-pipelines.yml b/azure-pipelines.yml
+index 3aae8aff..78b96454 100644
+--- a/azure-pipelines.yml
++++ b/azure-pipelines.yml
+@@ -78,6 +78,13 @@ jobs:
+         HDF5_VERSION: 2.2.0
+         HDF5_DIR: $(HDF5_CACHE_DIR)/$(HDF5_VERSION)
+         H5PY_ENFORCE_COVERAGE: yes
++      py314-deps-hdf5-2_3:
++        python.version: '3.14'
++        python.architecture: 'x64'
++        TOXENV: py314-test-deps
++        HDF5_VERSION: 2.3.0
++        HDF5_DIR: $(HDF5_CACHE_DIR)/$(HDF5_VERSION)
++        H5PY_ENFORCE_COVERAGE: yes
+     # do mpi tests
+       py310-deps-hdf51122-mpi:
+         python.version: '3.10'
+diff --git a/docs/threads.rst b/docs/threads.rst
+index 0e9eedce..e23bbd1c 100644
+--- a/docs/threads.rst
++++ b/docs/threads.rst
+@@ -27,11 +27,11 @@ on different datasets or different files.
+ 
+ Internal multi-threading
+ ------------------------
+-HDF5 2.3.0 and later can read the chunks of a chunked dataset concurrently on a
++HDF5 2.3.0 and later can apply filters to multiple chunks concurrently on a
+ thread pool of its own. That parallelises work inside a single h5py call,
+ underneath ``phil``, so the limitation above does not apply to it. HDF5 builds
+-this pool whenever a threading package is available, except for a static library
+-on Windows.
++support for this pool whenever a threading package is available, except for
++a static library on Windows.
+ 
+ The pool is process-global and starts out disabled:
+ 
+@@ -40,18 +40,19 @@ The pool is process-global and starts out disabled:
+     import h5py
+     h5py.set_internal_threads(4)
+ 
+-Pass ``0`` to turn internal threading off again. Changing the count destroys and
+-recreates the pool, so it is better to set it once than to tune it between
+-reads. h5py holds ``phil`` while changing it, so this is safe with respect to
+-other threads using h5py, but not if another library in the same process (e.g.
+-PyTables) is using the same HDF5 library at that time.
++Use at least ``2`` threads to enable the pool; ``0`` and ``1`` disable it.
++Resizing the pool destroys and recreates it, so it is better to set it once
++than to tune it between reads. h5py holds ``phil`` while changing it, so this
++is safe with respect to other threads using h5py, but not if another library
++in the same process (e.g. PyTables) is using the same HDF5 library at that time.
+ 
+ Only reads of chunked datasets use the thread pool, and only for chunks that are
+ not already in the chunk cache. For an unfiltered dataset, the chunks must also
+ fit in the chunk cache (8 MiB by default; see ``rdcc_nbytes`` in :class:`File`).
+ 
+-Internally threaded reads are disabled when the file uses an MPI-based driver
+-such as ``mpio``, and when the library was built with ``HDF5_ENABLE_THREADSAFE``.
++Internally threaded reads require a file driver that advertises
++``H5FD_FEAT_READWRITE_NO_H5_CALLS``. MPI-based drivers such as ``mpio`` do not
++support these reads.
+ 
+ The pool on HDF5's side does not handle forks at present - a forked child
+ inherits the pool but not its threads, and would hang on its first threaded
+@@ -64,8 +65,14 @@ Forks made from C code bypass :func:`os.fork`, so they are not covered, so
+ ``h5py.get_config().internal_threads`` reports whether the feature is available.
+ 
+ .. note::
+-   As of HDF5 2.3.0 these threaded reads are still serialized internally, so
+-   there is no expected speedup at present.
++   In HDF5 2.3.0, filter operations can run concurrently, while reads from disk
++   and copying data into the output array remain serialized. Every filter in
++   a dataset's pipeline must advertise ``H5Z_FEAT_FILTER_NO_H5_CALLS`` for the
++   read to use the pool. Calls to a filter run concurrently only if it also
++   advertises ``H5Z_FEAT_FILTER_THREADSAFE``; otherwise that filter's calls are
++   serialized. HDF5's built-in gzip filter advertises both flags. Filters
++   registered through older interfaces do not provide these flags, so reads
++   using them stay serial.
+ 
+ .. _free_threading:
+ 
+diff --git a/h5py/__init__.py b/h5py/__init__.py
+index 1a5cd6cd..e754044c 100644
+--- a/h5py/__init__.py
++++ b/h5py/__init__.py
+@@ -87,14 +87,14 @@ from .version import version as __version__
+ 
+ 
+ def set_internal_threads(num_threads):
+-    """ Set the size of the thread pool HDF5 uses internally, or 0 to disable
+-    internal threading.
++    """ Set the size of the thread pool HDF5 uses internally.
+ 
+-    Only reads of chunked datasets are threaded, and only with a non-threadsafe
+-    HDF5 build and for files not opened with an MPI-based driver.
++    Only reads of chunked datasets are threaded, when the file driver and
++    filters support it. MPI-based drivers do not support these reads.
+ 
+-    Threading stays off until this is called with a non-zero count. The
+-    setting is process-global. A child made with os.fork() starts with it off.
++    At least 2 threads are needed to enable the pool; 0 and 1 disable it.
++    The setting is process-global. A child made with os.fork() starts with
++    the pool off.
+ 
+     Requires HDF5 2.3.0 or later built with a threading package; raises
+     RuntimeError otherwise. h5py.get_config().internal_threads reports whether
+diff --git a/h5py/h5.templ.pyx b/h5py/h5.templ.pyx
+index 34bdfbf4..af5b2bd8 100644
+--- a/h5py/h5.templ.pyx
++++ b/h5py/h5.templ.pyx
+@@ -248,13 +248,12 @@ def get_libversion():
+ def set_internal_threads(unsigned int num_threads):
+     """ (UINT num_threads)
+ 
+-        Set the size of the thread pool HDF5 uses internally, or 0 to
+-        disable internal threading.  Only reads of chunked datasets are
+-        threaded at present.
++        Set the size of the thread pool HDF5 uses internally. Only reads of
++        chunked datasets are threaded at present.
+ 
+-        Threading stays off until this is called with a non-zero count.  The
+-        setting is process-global.  A child made with os.fork() starts with it
+-        off.
++        At least 2 threads are needed to enable the pool; 0 and 1 disable it.
++        The setting is process-global. A child made with os.fork() starts
++        with the pool off.
+ 
+         Available only when h5py was built against HDF5 2.3.0 or later with
+         a threading package, which h5py.get_config().internal_threads
+diff --git a/h5py/h5p.templ.pyx b/h5py/h5p.templ.pyx
+index 80e2516f..0bc58dbc 100644
+--- a/h5py/h5p.templ.pyx
++++ b/h5py/h5p.templ.pyx
+@@ -2012,7 +2012,7 @@ cdef class PropDXID(PropInstanceID):
+ 
+         Permitting threads does not start them.  This is an opt-out for a
+         single operation, because threading stays off until
+-        h5.set_internal_threads() is called with a non-zero count.
++        h5.set_internal_threads() is called with at least 2 threads.
+         """
+         H5Pset_io_threads(self.id, <hbool_t>io_threads_enabled)
+ 
+diff --git a/h5py/tests/test_h5.py b/h5py/tests/test_h5.py
+index 8ba7e3c8..98e078d9 100644
+--- a/h5py/tests/test_h5.py
++++ b/h5py/tests/test_h5.py
+@@ -9,7 +9,8 @@
+ 
+ import os
+ import signal
+-import time
++import subprocess
++import sys
+ import unittest as ut
+ 
+ import numpy as np
+@@ -87,17 +88,18 @@ class TestInternalThreads(TestCase):
+     @pytest.mark.thread_unsafe(reason="Resizes a process-global thread pool")
+     @ut.skipUnless(h5.get_config().internal_threads,
+                    "HDF5 not built with internal I/O thread support")
++    @ut.skipIf('gzip' not in h5py.filters.encode, "DEFLATE is not installed")
+     def test_threaded_read(self):
+         """ Reads through the pool return the data that was written """
+         data = np.arange(64 * 1024, dtype='f8')
+-        # Filtered, so the workers run the filter pipeline too. LZF ships
+-        # with h5py.
++        # HDF5's built-in gzip filter permits internally threaded reads.
+         self.f.create_dataset('x', data=data, chunks=(1024,),
+-                              compression='lzf')
+-        # Reopen so the chunks come from disk, not the chunk cache.
++                              compression='gzip')
++        # Keep both reads out of the chunk cache, including the strided read
++        # after the full read has already fetched every chunk.
+         fname = self.f.filename
+         self.f.close()
+-        self.f = h5py.File(fname, 'r')
++        self.f = h5py.File(fname, 'r', rdcc_nbytes=0)
+         dset = self.f['x']
+         try:
+             h5py.set_internal_threads(4)
+@@ -115,6 +117,7 @@ class TestInternalThreads(TestCase):
+     @pytest.mark.skipif(not hasattr(os, "fork"), reason="fork() not available")
+     @ut.skipUnless(h5.get_config().internal_threads,
+                    "HDF5 not built with internal I/O thread support")
++    @ut.skipIf('gzip' not in h5py.filters.encode, "DEFLATE is not installed")
+     def test_fork_with_pool(self):
+         """ A process forked with the pool enabled can still read
+ 
+@@ -122,14 +125,39 @@ class TestInternalThreads(TestCase):
+         pool down across the fork. Without that, the child's first threaded
+         read waits forever.
+         """
++        # Bound the entire scenario: either the child or the parent's
++        # restored pool could hang. A separate process group lets the test
++        # runner stop both processes without risking its own process.
++        subprocess_flag = "H5PY_TEST_FORK_WITH_INTERNAL_THREADS"
++        if os.environ.get(subprocess_flag) != "1":
++            env = os.environ.copy()
++            env[subprocess_flag] = "1"
++            test_node = f"{__file__}::TestInternalThreads::test_fork_with_pool"
++            with subprocess.Popen(
++                [sys.executable, "-m", "pytest", "-q", test_node],
++                env=env, start_new_session=True,
++                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
++            ) as process:
++                try:
++                    output, _ = process.communicate(timeout=30)
++                except subprocess.TimeoutExpired:
++                    try:
++                        os.killpg(process.pid, signal.SIGKILL)
++                    except ProcessLookupError:
++                        pass
++                    output, _ = process.communicate()
++                    self.fail("Forked read scenario timed out:\n" + output)
++                self.assertEqual(process.returncode, 0, output)
++            return
++
+         data = np.arange(64 * 1024, dtype='f8')
+         self.f.create_dataset('x', data=data, chunks=(1024,),
+-                              compression='lzf')
++                              compression='gzip')
+         fname = self.f.filename
+         self.f.close()
+ 
+         def read_ok():
+-            with h5py.File(fname, 'r') as f:
++            with h5py.File(fname, 'r', rdcc_nbytes=0) as f:
+                 return np.array_equal(f['x'][...], data)
+ 
+         try:
+@@ -146,16 +174,7 @@ class TestInternalThreads(TestCase):
+             # Parent process
+             self.assertTrue(read_ok())
+ 
+-            deadline = time.monotonic() + 30
+-            while True:
+-                done, status = os.waitpid(pid, os.WNOHANG)
+-                if done:
+-                    break
+-                if time.monotonic() > deadline:
+-                    os.kill(pid, signal.SIGKILL)
+-                    os.waitpid(pid, 0)
+-                    self.fail("Forked child hung reading with the pool")
+-                time.sleep(0.05)
++            _, status = os.waitpid(pid, 0)
+             self.assertTrue(os.WIFEXITED(status))
+             self.assertEqual(os.WEXITSTATUS(status), 0)
+         finally:
+diff --git a/news/mt-chunk-io.rst b/news/mt-chunk-io.rst
+index c71965b9..ff8d1f24 100644
+--- a/news/mt-chunk-io.rst
++++ b/news/mt-chunk-io.rst
+@@ -2,10 +2,11 @@ New features
+ ------------
+ 
+ * Added ``h5py.set_internal_threads()``, which enables and sizes a thread pool
+-  that HDF5 uses to read the chunks of a chunked dataset concurrently. It
+-  requires HDF5 2.3.0 or later built with a threading package. HDF5 2.3.0
+-  still serializes this work internally, so no speedup is expected yet. See
+-  :ref:`internal_threads`.
++  that HDF5 uses to apply eligible filters to multiple chunks concurrently.
++  It requires HDF5 2.3.0 or later built with a threading package. At least two
++  threads are needed; passing ``0`` or ``1`` disables the pool. Disk reads and
++  copying data into the output array remain serialized in HDF5 2.3.0. See
++  :ref:`internal_threads` for filter requirements and other limitations.
+ 
+ Exposing HDF5 functions
+ -----------------------

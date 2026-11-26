@@ -1,0 +1,123 @@
+{
+  "decision": "Class3 capability flags unlock actual parallel reads for existing bundled LZF; promising targeted interoperability/performance contribution, not a new decompressor.",
+  "scope": "Native C proof using official HDF5 2.3.0 release binary; h5py Python integration is owned separately by parent.",
+  "provenance": {
+    "hdf5": {
+      "path": "/workspace/scratch/f436aa078485/h5py-interop/hdf5-2.3",
+      "commit": "be94c02d56f9a5a5d7cdb5365437d48d44431bd3"
+    },
+    "legacy_h5py": {
+      "path": "/workspace/scratch/f436aa078485/opportunity-h5py",
+      "commit": "e19c4daf8915cffbd655e8f9ae7647e5cf662796"
+    },
+    "patched_h5py": {
+      "path": "/workspace/scratch/f436aa078485/h5py-lzf-concurrency",
+      "commit": "e19c4daf8915cffbd655e8f9ae7647e5cf662796"
+    },
+    "xfel": {
+      "path": "/workspace/scratch/f436aa078485/h5py-interop/extra-data",
+      "commit": "ca00f5cf311391b08cd43b816eea40bd19100304"
+    },
+    "b2h5py": {
+      "path": "/workspace/scratch/f436aa078485/h5py-interop/b2h5py",
+      "commit": "88778e54d20f4aec8a539bcfbac587fd60ab86ea"
+    }
+  },
+  "official_binary_url": "https://github.com/HDFGroup/hdf5/releases/download/2.3.0/hdf5-2.3.0-linux-x86_64_gcc.tar.gz",
+  "official_binary_archive_sha256": "f5ba1913f9a1bf21bb8e34578c6333e1fff94f8ad8ac669aa0a420dda2f6ca40",
+  "checksum_verified_against": "https://github.com/HDFGroup/hdf5/releases/download/2.3.0/hdf5-2.3.0.sha256sums.txt",
+  "hdf5_library_sha256": "24f646744e43aa0f686be58e8081592c655c36d817bed1c700a8f2cb1c8b6136",
+  "build_configuration": {
+    "threads": true,
+    "threadsafe_api": false,
+    "parallel_hdf5": false,
+    "code_compiler": "GCC 14.2.0",
+    "code_flags": [
+      "-O2",
+      "-std=c11",
+      "-Wall",
+      "-Wextra"
+    ],
+    "lzf_source_difference": "Registration class/feature flags only; identical bundled lzf_c.c and lzf_d.c"
+  },
+  "machine": {
+    "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+    "cpu_affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41"
+  },
+  "fixture": {
+    "description": "Synthetic detector-shaped smooth background plus deterministic 5-bit noise and per-frame offset",
+    "shape": [
+      256,
+      1024,
+      1024
+    ],
+    "dtype": "<u2",
+    "chunks": [
+      1,
+      1024,
+      1024
+    ],
+    "logical_bytes": 536870912,
+    "filter_pipeline": [
+      "shuffle",
+      "lzf"
+    ],
+    "compressed_dataset_bytes": 286629248,
+    "hdf5_file_bytes": 286649464,
+    "reference_sha256": "12f33b9932936ceb25b74ece2301b5e2010ad6897b3d8ed3ef83828d14d50a39",
+    "creator_h5py": "3.16.0",
+    "creator_hdf5": "2.0.0",
+    "generation_seconds": 4.407028207000167
+  },
+  "all_256_chunks_filter_mask": 0,
+  "validation": {
+    "gzip_runs": 12,
+    "lzf_runs": 24,
+    "all_exact_byte_equal": true,
+    "reference_sha256": "12f33b9932936ceb25b74ece2301b5e2010ad6897b3d8ed3ef83828d14d50a39"
+  },
+  "key_measurement": {
+    "class3_4workers_median_complete_read_seconds": 0.301842287,
+    "same_binary_same_pool_dxpl_disabled_seconds": 1.177346258,
+    "ratio_enabled_vs_disabled": 3.900534513243998,
+    "legacy_4workers_median_complete_read_seconds": 1.250254154,
+    "legacy_cpu_wall_ratio": 0.9981650610217236,
+    "class3_cpu_wall_ratio": 3.684664087590433,
+    "additional_peak_rss_kib": 10316
+  },
+  "metric_definitions": {
+    "read_seconds": "H5Dread wall time only",
+    "complete_read_seconds": "HDF5 initialization, pool setup, file/dataset open, allocation, H5Dread, close and pool teardown; excludes reference validation",
+    "complete_process_seconds": "Parent-measured process wall time including byte-for-byte validation against raw reference",
+    "read_peak_rss_kib": "Peak process resident memory sampled after complete read and before validation; includes output buffer"
+  },
+  "caveats": [
+    "Synthetic single fixture; not a universal workload speedup.",
+    "Warm filesystem cache. Dataset handles and process are fresh; 1MiB chunk cache cannot hold a2MiB chunk.",
+    "Serial timings vary across groups; emphasize same-binary DXPL control and CPU/wall evidence rather than superlinear one-thread ratios.",
+    "No package/source algorithm modification by the benchmark; root owns the registration patch.",
+    "No new h5py thread bindings implemented here; upstream PR2997 already covers those controls."
+  ],
+  "artifact_sha256": {
+    "native_read_bench.c": "cc756a18964a1c463fc251c1c30cb2d9e55b1f4e3448d09ce34683279af0c8e3",
+    "run_native_suite.py": "c294751b5e8ab7740660cc5c434e2f9834cdfb9708d1603fdf44228d30021e70",
+    "run_lzf_pair.py": "6bb09f733411db258ee36c033b5000a2b65f4961dd9721f04d8d21addd7a7ea0",
+    "build_native_benches.py": "4e8c2e1bfad88fb7088a6b2edb26332865c3b92d60bb26863bc3f4108b10a808",
+    "create_native_fixture.py": "9ae9e39f873a8e22ab82585799b8b2b63d4a5f8c2f6ae2eafd8c5bddc337f2ff",
+    "create_lzf_fixture.py": "aa395cd33c8af6cd2b42991b507970e34f277f71eb838d26334aaccf80a79bc3",
+    "native-gzip-results.json": "92b413413d8e13b3578ed188791b95d4f288d9ad98074c1b96bfaeec99d6220a",
+    "native-lzf-paired-results.json": "441084a746200623b2c295ac0f7a1b4c80bbd30e4f4381f04a85bd4e89507c3d"
+  },
+  "thread_count_semantics": "H5TSset_internal_threads(0 or1) disables the pool; requested2 or4 creates that many workers in addition to the caller."
+}

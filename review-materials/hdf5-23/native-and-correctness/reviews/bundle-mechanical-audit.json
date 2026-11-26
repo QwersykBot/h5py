@@ -1,0 +1,123 @@
+{
+  "bundle": "/workspace/scratch/f436aa078485/h5py-lzf-review-20261126",
+  "manifest_sha256": "4ca2d076748a09dedbd9259d803f227657a9a8e8097016f9405c91b3649c3dee",
+  "patches": {
+    "0001-lzf-class3.patch": {
+      "sha256": "c379aedfd37048d11a209be67fb9f535ffdacd1c271af5ea8820885183145cc2",
+      "matches_source_pins": true,
+      "paths": [
+        "lzf/lzf_filter.c",
+        "news/lzf-internal-threads.rst"
+      ]
+    },
+    "0002-pr2997-hdf5-2.3-validation.patch": {
+      "sha256": "1eae0297071bd0efabef81ed3de3a91d8dcfbbf204ff41ef1ccec715827cabf4",
+      "matches_source_pins": true,
+      "paths": [
+        "azure-pipelines.yml",
+        "docs/threads.rst",
+        "h5py/__init__.py",
+        "h5py/h5.templ.pyx",
+        "h5py/h5p.templ.pyx",
+        "h5py/tests/test_h5.py",
+        "news/mt-chunk-io.rst"
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "scenario": "patch1_on_main",
+      "base_commit": "e19c4daf8915cffbd655e8f9ae7647e5cf662796",
+      "commands": [
+        {
+          "patch": "0001-lzf-class3.patch",
+          "check_only": true,
+          "returncode": 0,
+          "stderr": ""
+        },
+        {
+          "patch": "0001-lzf-class3.patch",
+          "check_only": false,
+          "returncode": 0,
+          "stderr": ""
+        }
+      ],
+      "lzf_filter_sha256": "dd9a9b921db212920b2069141a8f19b6b833323ec8a0a46e5a199866e0c13c9a",
+      "matches_reviewed_patch": true
+    },
+    {
+      "scenario": "patch2_on_pr2997",
+      "base_commit": "42acd55a12149d722467b4f640c9fc65c16281d2",
+      "commands": [
+        {
+          "patch": "0002-pr2997-hdf5-2.3-validation.patch",
+          "check_only": true,
+          "returncode": 0,
+          "stderr": ""
+        },
+        {
+          "patch": "0002-pr2997-hdf5-2.3-validation.patch",
+          "check_only": false,
+          "returncode": 0,
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "scenario": "combined_on_pr2997",
+      "base_commit": "42acd55a12149d722467b4f640c9fc65c16281d2",
+      "commands": [
+        {
+          "patch": "0002-pr2997-hdf5-2.3-validation.patch",
+          "check_only": true,
+          "returncode": 0,
+          "stderr": ""
+        },
+        {
+          "patch": "0002-pr2997-hdf5-2.3-validation.patch",
+          "check_only": false,
+          "returncode": 0,
+          "stderr": ""
+        },
+        {
+          "patch": "0001-lzf-class3.patch",
+          "check_only": true,
+          "returncode": 0,
+          "stderr": ""
+        },
+        {
+          "patch": "0001-lzf-class3.patch",
+          "check_only": false,
+          "returncode": 0,
+          "stderr": ""
+        }
+      ],
+      "lzf_filter_sha256": "dd9a9b921db212920b2069141a8f19b6b833323ec8a0a46e5a199866e0c13c9a",
+      "matches_reviewed_patch": true
+    }
+  ],
+  "manifest": {
+    "payload_count": 29,
+    "missing_from_manifest": [],
+    "manifest_missing_files": [],
+    "hash_mismatches": []
+  },
+  "script_identity": {
+    "measured_matches_original_receipt": true,
+    "measured_matches_portability_receipt": true,
+    "portable_matches_portability_receipt": true,
+    "original_measurement_receipt_unchanged": true,
+    "portability_small_receipt_matches": true
+  },
+  "readme_paths": {
+    "nested_archive_path_valid": true,
+    "prefix_header_valid": true,
+    "prefix_library_valid": true,
+    "support_files_present": true,
+    "h5py_setup_supports_lib64": true,
+    "source_tree_and_run_directory_paths_reviewed": true,
+    "portable_validator_explicit_paths_reviewed": true,
+    "no_build_download_or_performance_run_performed": true
+  },
+  "disposition": "PASS; no must-fix findings. Scope: patch application, manifest, source scope, script identity, and documented paths. Reproduction commands were reviewed, not fully rerun."
+}

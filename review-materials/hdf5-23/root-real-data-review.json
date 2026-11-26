@@ -1,0 +1,10 @@
+{
+  "raw_pair_arithmetic_verified": true,
+  "median_paired_speedup": 4.3416344221327545,
+  "ratio_of_marginal_medians": 4.23243446080094,
+  "balanced_order": true,
+  "all_20_measured_reads_exact": true,
+  "all_18_packet_hashes_verified": true,
+  "primary_ESRF_workload_code_checked": true,
+  "scope": "Root source/receipt review only; did not rerun benchmark; separate agent measured it. Original Bitshuffle data are not redistributed."
+}

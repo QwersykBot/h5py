@@ -2012,7 +2012,7 @@ cdef class PropDXID(PropInstanceID):
 
         Permitting threads does not start them.  This is an opt-out for a
         single operation, because threading stays off until
-        h5.set_internal_threads() is called with a non-zero count.
+        h5.set_internal_threads() is called with at least 2 threads.
         """
         H5Pset_io_threads(self.id, <hbool_t>io_threads_enabled)
 

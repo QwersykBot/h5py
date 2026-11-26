@@ -2,10 +2,11 @@ New features
 ------------
 
 * Added ``h5py.set_internal_threads()``, which enables and sizes a thread pool
-  that HDF5 uses to read the chunks of a chunked dataset concurrently. It
-  requires HDF5 2.3.0 or later built with a threading package. HDF5 2.3.0
-  still serializes this work internally, so no speedup is expected yet. See
-  :ref:`internal_threads`.
+  that HDF5 uses to apply eligible filters to multiple chunks concurrently.
+  It requires HDF5 2.3.0 or later built with a threading package. At least two
+  threads are needed; passing ``0`` or ``1`` disables the pool. Disk reads and
+  copying data into the output array remain serialized in HDF5 2.3.0. See
+  :ref:`internal_threads` for filter requirements and other limitations.
 
 Exposing HDF5 functions
 -----------------------

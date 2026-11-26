@@ -9,7 +9,8 @@
 
 import os
 import signal
-import time
+import subprocess
+import sys
 import unittest as ut
 
 import numpy as np
@@ -87,17 +88,18 @@ class TestInternalThreads(TestCase):
     @pytest.mark.thread_unsafe(reason="Resizes a process-global thread pool")
     @ut.skipUnless(h5.get_config().internal_threads,
                    "HDF5 not built with internal I/O thread support")
+    @ut.skipIf('gzip' not in h5py.filters.encode, "DEFLATE is not installed")
     def test_threaded_read(self):
         """ Reads through the pool return the data that was written """
         data = np.arange(64 * 1024, dtype='f8')
-        # Filtered, so the workers run the filter pipeline too. LZF ships
-        # with h5py.
+        # HDF5's built-in gzip filter permits internally threaded reads.
         self.f.create_dataset('x', data=data, chunks=(1024,),
-                              compression='lzf')
-        # Reopen so the chunks come from disk, not the chunk cache.
+                              compression='gzip')
+        # Keep both reads out of the chunk cache, including the strided read
+        # after the full read has already fetched every chunk.
         fname = self.f.filename
         self.f.close()
-        self.f = h5py.File(fname, 'r')
+        self.f = h5py.File(fname, 'r', rdcc_nbytes=0)
         dset = self.f['x']
         try:
             h5py.set_internal_threads(4)
@@ -115,6 +117,7 @@ class TestInternalThreads(TestCase):
     @pytest.mark.skipif(not hasattr(os, "fork"), reason="fork() not available")
     @ut.skipUnless(h5.get_config().internal_threads,
                    "HDF5 not built with internal I/O thread support")
+    @ut.skipIf('gzip' not in h5py.filters.encode, "DEFLATE is not installed")
     def test_fork_with_pool(self):
         """ A process forked with the pool enabled can still read
 
@@ -122,14 +125,39 @@ class TestInternalThreads(TestCase):
         pool down across the fork. Without that, the child's first threaded
         read waits forever.
         """
+        # Bound the entire scenario: either the child or the parent's
+        # restored pool could hang. A separate process group lets the test
+        # runner stop both processes without risking its own process.
+        subprocess_flag = "H5PY_TEST_FORK_WITH_INTERNAL_THREADS"
+        if os.environ.get(subprocess_flag) != "1":
+            env = os.environ.copy()
+            env[subprocess_flag] = "1"
+            test_node = f"{__file__}::TestInternalThreads::test_fork_with_pool"
+            with subprocess.Popen(
+                [sys.executable, "-m", "pytest", "-q", test_node],
+                env=env, start_new_session=True,
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+            ) as process:
+                try:
+                    output, _ = process.communicate(timeout=30)
+                except subprocess.TimeoutExpired:
+                    try:
+                        os.killpg(process.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                    output, _ = process.communicate()
+                    self.fail("Forked read scenario timed out:\n" + output)
+                self.assertEqual(process.returncode, 0, output)
+            return
+
         data = np.arange(64 * 1024, dtype='f8')
         self.f.create_dataset('x', data=data, chunks=(1024,),
-                              compression='lzf')
+                              compression='gzip')
         fname = self.f.filename
         self.f.close()
 
         def read_ok():
-            with h5py.File(fname, 'r') as f:
+            with h5py.File(fname, 'r', rdcc_nbytes=0) as f:
                 return np.array_equal(f['x'][...], data)
 
         try:
@@ -146,16 +174,7 @@ class TestInternalThreads(TestCase):
             # Parent process
             self.assertTrue(read_ok())
 
-            deadline = time.monotonic() + 30
-            while True:
-                done, status = os.waitpid(pid, os.WNOHANG)
-                if done:
-                    break
-                if time.monotonic() > deadline:
-                    os.kill(pid, signal.SIGKILL)
-                    os.waitpid(pid, 0)
-                    self.fail("Forked child hung reading with the pool")
-                time.sleep(0.05)
+            _, status = os.waitpid(pid, 0)
             self.assertTrue(os.WIFEXITED(status))
             self.assertEqual(os.WEXITSTATUS(status), 0)
         finally:

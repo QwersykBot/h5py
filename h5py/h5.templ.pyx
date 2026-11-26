@@ -248,13 +248,12 @@ def get_libversion():
 def set_internal_threads(unsigned int num_threads):
     """ (UINT num_threads)
 
-        Set the size of the thread pool HDF5 uses internally, or 0 to
-        disable internal threading.  Only reads of chunked datasets are
-        threaded at present.
+        Set the size of the thread pool HDF5 uses internally. Only reads of
+        chunked datasets are threaded at present.
 
-        Threading stays off until this is called with a non-zero count.  The
-        setting is process-global.  A child made with os.fork() starts with it
-        off.
+        At least 2 threads are needed to enable the pool; 0 and 1 disable it.
+        The setting is process-global. A child made with os.fork() starts
+        with the pool off.
 
         Available only when h5py was built against HDF5 2.3.0 or later with
         a threading package, which h5py.get_config().internal_threads
